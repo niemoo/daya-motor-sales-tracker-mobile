@@ -1,0 +1,34 @@
+import 'dart:io';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mobile/features/attendances/domain/use_cases/checkout_use_case.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkout_state.dart';
+
+class CheckoutCubit extends Cubit<CheckoutState> {
+  final CheckoutUseCase _useCase;
+
+  CheckoutCubit(this._useCase) : super(const CheckoutInitial());
+
+  Future<void> checkout({
+    required String checkoutLatitude,
+    required String checkoutLongitude,
+    required DateTime checkoutTime,
+    required File checkoutPhoto,
+  }) async {
+    emit(const CheckoutLoading());
+
+    final result = await _useCase(
+      CheckoutParams(
+        checkoutLatitude: checkoutLatitude,
+        checkoutLongitude: checkoutLongitude,
+        checkoutTime: checkoutTime,
+        checkoutPhoto: checkoutPhoto,
+      ),
+    );
+
+    result.fold(
+      (failure) => emit(CheckoutFailure(failure.message)),
+      (message) => emit(CheckoutSuccess(message)),
+    );
+  }
+}
