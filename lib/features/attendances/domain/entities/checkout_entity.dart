@@ -1,77 +1,63 @@
 import 'package:equatable/equatable.dart';
 
 class CheckoutEntity extends Equatable {
+  final String success;
   final String message;
   final CheckoutDataEntity data;
 
-  const CheckoutEntity({required this.message, required this.data});
+  const CheckoutEntity({
+    required this.success,
+    required this.message,
+    required this.data,
+  });
 
   @override
-  List<Object?> get props => [message, data];
+  List<Object?> get props => [success, message, data];
 }
 
 class CheckoutDataEntity extends Equatable {
-  final int id;
-  final int userId;
-  final DateTime attendanceDate;
-  final DateTime checkinTime;
-  final String checkinLatitude;
-  final String checkinLongitude;
-  final String checkinPhoto;
+  final int attendanceId;
   final String storeName;
-  final String personInChargeName;
-  final String personInChargePhone;
-
-  final DateTime checkoutTime;
-  final String checkoutLatitude;
-  final String checkoutLongitude;
-  final String checkoutPhoto;
-  final double workDurationMinutes;
-
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  final DateTime? deletedAt;
+  final String checkinTime;
+  final String checkoutTime;
+  final int workDurationMinutes;
+  final String workDurationLabel;
+  final String checkoutPhotoUrl;
+  final CheckoutAttendanceStatus attendanceStatus;
 
   const CheckoutDataEntity({
-    required this.id,
-    required this.userId,
-    required this.attendanceDate,
-    required this.checkinTime,
-    required this.checkinLatitude,
-    required this.checkinLongitude,
-    required this.checkinPhoto,
+    required this.attendanceId,
     required this.storeName,
-    required this.personInChargeName,
-    required this.personInChargePhone,
+    required this.checkinTime,
     required this.checkoutTime,
-    required this.checkoutLatitude,
-    required this.checkoutLongitude,
-    required this.checkoutPhoto,
     required this.workDurationMinutes,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
+    required this.workDurationLabel,
+    required this.checkoutPhotoUrl,
+    required this.attendanceStatus,
   });
 
   @override
   List<Object?> get props => [
-    id,
-    userId,
-    attendanceDate,
-    checkinTime,
-    checkinLatitude,
-    checkinLongitude,
-    checkinPhoto,
+    attendanceId,
     storeName,
-    personInChargeName,
-    personInChargePhone,
+    checkinTime,
     checkoutTime,
-    checkoutLatitude,
-    checkoutLongitude,
-    checkoutPhoto,
     workDurationMinutes,
-    createdAt,
-    updatedAt,
-    deletedAt,
+    workDurationLabel,
+    checkoutPhotoUrl,
+    attendanceStatus,
   ];
+}
+
+class CheckoutAttendanceStatus extends Equatable {
+  final bool canCheckin;
+  final bool canCheckout;
+
+  const CheckoutAttendanceStatus({
+    required this.canCheckin,
+    required this.canCheckout,
+  });
+
+  @override
+  List<Object?> get props => [canCheckin, canCheckout];
 }

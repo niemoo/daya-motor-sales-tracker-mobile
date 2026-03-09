@@ -5,8 +5,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mobile/core/errors/api_error_handler.dart';
 import 'package:mobile/core/errors/api_failure.dart';
 import 'package:mobile/core/utils/typedefs.dart';
+import 'package:mobile/features/attendances/data/models/attendance_history_model.dart';
 import 'package:mobile/features/attendances/data/models/checkin_model.dart';
 import 'package:mobile/features/attendances/data/models/checkout_model.dart';
+import 'package:mobile/features/attendances/data/models/statistic_model.dart';
 import 'package:mobile/features/attendances/data/services/attendance_service.dart';
 
 abstract class AttendanceDataSource {
@@ -26,6 +28,10 @@ abstract class AttendanceDataSource {
     required String checkoutTime,
     required File checkoutPhoto,
   });
+
+  ResultFuture<StatisticModel> getStatistics();
+
+  ResultFuture<AttendanceHistoryModel> getDailyHistory(String date);
 }
 
 class AttendanceDataSourceImpl implements AttendanceDataSource {
@@ -75,6 +81,30 @@ class AttendanceDataSourceImpl implements AttendanceDataSource {
         checkoutTime: checkoutTime,
         checkoutPhoto: checkoutPhoto,
       );
+      return right(result);
+    } on DioException catch (e) {
+      return left(ApiErrorHandler.handle(e));
+    } catch (e) {
+      return left(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  ResultFuture<StatisticModel> getStatistics() async {
+    try {
+      final result = await _service.getStatistics();
+      return right(result);
+    } on DioException catch (e) {
+      return left(ApiErrorHandler.handle(e));
+    } catch (e) {
+      return left(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  ResultFuture<AttendanceHistoryModel> getDailyHistory(String date) async {
+    try {
+      final result = await _service.getDailyHistory(date);
       return right(result);
     } on DioException catch (e) {
       return left(ApiErrorHandler.handle(e));

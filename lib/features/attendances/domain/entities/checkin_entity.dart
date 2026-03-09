@@ -1,57 +1,54 @@
 import 'package:equatable/equatable.dart';
 
 class CheckinEntity extends Equatable {
+  final bool success;
   final String message;
   final CheckinDataEntity data;
 
-  const CheckinEntity({required this.message, required this.data});
+  const CheckinEntity({
+    required this.success,
+    required this.message,
+    required this.data,
+  });
 
   @override
-  List<Object?> get props => [message, data];
+  List<Object?> get props => [success, message, data];
 }
 
 class CheckinDataEntity extends Equatable {
-  final int id;
-  final int userId;
-  final DateTime attendanceDate;
-  final DateTime checkinTime;
-  final String checkinLatitude;
-  final String checkinLongitude;
-  final String checkinPhoto;
+  final int attendanceId;
   final String storeName;
-  final String personInChargeName;
-  final String personInChargePhone;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final String checkinTime;
+  final String checkinPhotoUrl;
+  final CheckinAttendanceStatus attendanceStatus;
 
   const CheckinDataEntity({
-    required this.id,
-    required this.userId,
-    required this.attendanceDate,
-    required this.checkinTime,
-    required this.checkinLatitude,
-    required this.checkinLongitude,
-    required this.checkinPhoto,
+    required this.attendanceId,
     required this.storeName,
-    required this.personInChargeName,
-    required this.personInChargePhone,
-    required this.createdAt,
-    required this.updatedAt,
+    required this.checkinTime,
+    required this.checkinPhotoUrl,
+    required this.attendanceStatus,
   });
 
   @override
   List<Object?> get props => [
-    id,
-    userId,
-    attendanceDate,
-    checkinTime,
-    checkinLatitude,
-    checkinLongitude,
-    checkinPhoto,
+    attendanceId,
     storeName,
-    personInChargeName,
-    personInChargePhone,
-    createdAt,
-    updatedAt,
+    checkinTime,
+    checkinPhotoUrl,
+    attendanceStatus,
   ];
+}
+
+class CheckinAttendanceStatus extends Equatable {
+  final bool canCheckin;
+  final bool canCheckout;
+
+  const CheckinAttendanceStatus({
+    required this.canCheckin,
+    required this.canCheckout,
+  });
+
+  @override
+  List<Object?> get props => [canCheckin, canCheckout];
 }

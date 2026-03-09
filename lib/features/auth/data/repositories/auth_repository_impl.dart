@@ -16,15 +16,15 @@ class AuthRepositoryImpl implements AuthRepository {
        _tokenStorage = tokenStorage;
 
   @override
-  ResultFuture<UserEntity> login({
+  ResultFuture<LoginEntity> login({
     required String email,
     required String password,
   }) async {
     final result = await _dataSource.login(email: email, password: password);
 
     return result.fold((failure) => left(failure), (loginModel) async {
-      await _tokenStorage.saveToken(loginModel.token);
-      return right(loginModel.user.toEntity());
+      await _tokenStorage.saveToken(loginModel.data.token);
+      return right(loginModel.toEntity());
     });
   }
 }

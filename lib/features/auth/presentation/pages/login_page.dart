@@ -87,7 +87,7 @@ class __LoginViewState extends State<_LoginView>
             MaterialPageRoute(
               builder: (_) => BlocProvider.value(
                 value: context.read<LoginCubit>(),
-                child: HomePage(user: state.user),
+                child: HomePage(),
               ),
             ),
           );

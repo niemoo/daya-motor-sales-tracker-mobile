@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:fpdart/fpdart.dart';
 import 'package:mobile/core/utils/typedefs.dart';
 import 'package:mobile/features/attendances/data/data_sources/attendance_data_source.dart';
+import 'package:mobile/features/attendances/domain/entities/attendance_history_entity.dart';
 import 'package:mobile/features/attendances/domain/entities/checkin_entity.dart';
 import 'package:mobile/features/attendances/domain/entities/checkout_entity.dart';
+import 'package:mobile/features/attendances/domain/entities/statistic_entity.dart';
 import 'package:mobile/features/attendances/domain/repositories/attendance_repository.dart';
 
 class AttendanceRepositoryImpl implements AttendanceRepository {
@@ -54,6 +56,26 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
 
     return result.fold((failure) => left(failure), (checkoutModel) async {
       return right(checkoutModel.data.toEntity());
+    });
+  }
+
+  @override
+  ResultFuture<StatisticEntity> getStatistics() async {
+    final result = await _dataSource.getStatistics();
+
+    return result.fold((failure) => left(failure), (statisticModel) async {
+      return right(statisticModel.toEntity());
+    });
+  }
+
+  @override
+  ResultFuture<AttendanceHistoryEntity> getDailyHistory(String date) async {
+    final result = await _dataSource.getDailyHistory(date);
+
+    return result.fold((failure) => left(failure), (
+      attendanceHistoryModel,
+    ) async {
+      return right(attendanceHistoryModel.toEntity());
     });
   }
 }

@@ -14,6 +14,6 @@ class LoginUseCase {
 
   const LoginUseCase(AuthRepository repository) : _repository = repository;
 
-  ResultFuture<UserEntity> call(LoginParams params) =>
+  ResultFuture<LoginEntity> call(LoginParams params) =>
       _repository.login(email: params.email, password: params.password);
 }

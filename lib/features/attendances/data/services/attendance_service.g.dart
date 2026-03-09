@@ -46,8 +46,8 @@ class _AttendanceService implements AttendanceService {
       ),
     );
     _data.fields.add(MapEntry('store_name', storeName));
-    _data.fields.add(MapEntry('person_in_charge_name', personInChargeName));
-    _data.fields.add(MapEntry('person_in_charge_phone', personInChargePhone));
+    _data.fields.add(MapEntry('pic_name', personInChargeName));
+    _data.fields.add(MapEntry('pic_phone', personInChargePhone));
     final _options = _setStreamType<CheckinModel>(
       Options(
             method: 'POST',
@@ -57,7 +57,7 @@ class _AttendanceService implements AttendanceService {
           )
           .compose(
             _dio.options,
-            '/attendance/checkin',
+            '/checkin',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -106,7 +106,7 @@ class _AttendanceService implements AttendanceService {
           )
           .compose(
             _dio.options,
-            '/attendance/checkout',
+            '/checkout',
             queryParameters: queryParameters,
             data: _data,
           )
@@ -116,6 +116,60 @@ class _AttendanceService implements AttendanceService {
     late CheckoutModel _value;
     try {
       _value = CheckoutModel.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<StatisticModel> getStatistics() async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<StatisticModel>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/statistics',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late StatisticModel _value;
+    try {
+      _value = StatisticModel.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<AttendanceHistoryModel> getDailyHistory(String date) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'date': date};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<AttendanceHistoryModel>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/history/daily',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late AttendanceHistoryModel _value;
+    try {
+      _value = AttendanceHistoryModel.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options);
       rethrow;
