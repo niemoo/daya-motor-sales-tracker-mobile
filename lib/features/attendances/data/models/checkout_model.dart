@@ -14,7 +14,7 @@ class CheckoutModel {
   @JsonKey(name: 'data')
   final CheckoutDataModel data;
 
-  const CheckoutModel({
+  CheckoutModel({
     required this.success,
     required this.message,
     required this.data,
@@ -27,7 +27,7 @@ class CheckoutModel {
 
   CheckoutEntity toEntity() {
     return CheckoutEntity(
-      success: success.toString(),
+      success: success,
       message: message,
       data: data.toEntity(),
     );
@@ -57,10 +57,7 @@ class CheckoutDataModel {
   @JsonKey(name: 'checkout_photo_url')
   final String checkoutPhotoUrl;
 
-  @JsonKey(name: 'attendance_status')
-  final CheckoutAttendanceStatusModel attendanceStatus;
-
-  const CheckoutDataModel({
+  CheckoutDataModel({
     required this.attendanceId,
     required this.storeName,
     required this.checkinTime,
@@ -68,7 +65,6 @@ class CheckoutDataModel {
     required this.workDurationMinutes,
     required this.workDurationLabel,
     required this.checkoutPhotoUrl,
-    required this.attendanceStatus,
   });
 
   factory CheckoutDataModel.fromJson(Map<String, dynamic> json) =>
@@ -85,33 +81,6 @@ class CheckoutDataModel {
       workDurationMinutes: workDurationMinutes,
       workDurationLabel: workDurationLabel,
       checkoutPhotoUrl: checkoutPhotoUrl,
-      attendanceStatus: attendanceStatus.toEntity(),
-    );
-  }
-}
-
-@JsonSerializable()
-class CheckoutAttendanceStatusModel {
-  @JsonKey(name: 'can_checkin')
-  final bool canCheckin;
-
-  @JsonKey(name: 'can_checkout')
-  final bool canCheckout;
-
-  const CheckoutAttendanceStatusModel({
-    required this.canCheckin,
-    required this.canCheckout,
-  });
-
-  factory CheckoutAttendanceStatusModel.fromJson(Map<String, dynamic> json) =>
-      _$CheckoutAttendanceStatusModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$CheckoutAttendanceStatusModelToJson(this);
-
-  CheckoutAttendanceStatus toEntity() {
-    return CheckoutAttendanceStatus(
-      canCheckin: canCheckin,
-      canCheckout: canCheckout,
     );
   }
 }

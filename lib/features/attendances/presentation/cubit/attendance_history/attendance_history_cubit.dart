@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/features/attendances/domain/use_cases/attendance_history_use_case.dart';
-import 'package:mobile/features/attendances/presentation/cubit/attendance_history_state.dart';
+import 'package:mobile/features/attendances/presentation/cubit/attendance_history/attendance_history_state.dart';
 
 class AttendanceHistoryCubit extends Cubit<AttendanceHistoryState> {
   final AttendanceHistoryUseCase _useCase;
@@ -15,7 +15,7 @@ class AttendanceHistoryCubit extends Cubit<AttendanceHistoryState> {
 
     result.fold(
       (failure) => emit(AttendanceHistoryFailure(failure.message)),
-      (message) => emit(AttendanceHistorySuccess(message)),
+      (data) => emit(AttendanceHistorySuccess(data)),
     );
   }
 }

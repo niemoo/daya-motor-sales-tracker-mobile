@@ -14,7 +14,7 @@ class CheckinModel {
   @JsonKey(name: 'data')
   final CheckinDataModel data;
 
-  const CheckinModel({
+  CheckinModel({
     required this.success,
     required this.message,
     required this.data,
@@ -42,21 +42,25 @@ class CheckinDataModel {
   @JsonKey(name: 'store_name')
   final String storeName;
 
+  @JsonKey(name: 'general_store_id')
+  final int generalStoreId;
+
+  @JsonKey(name: 'is_new_store')
+  final bool isNewStore;
+
   @JsonKey(name: 'checkin_time')
   final String checkinTime;
 
   @JsonKey(name: 'checkin_photo_url')
   final String checkinPhotoUrl;
 
-  @JsonKey(name: 'attendance_status')
-  final CheckinAttendanceStatusModel attendanceStatus;
-
-  const CheckinDataModel({
+  CheckinDataModel({
     required this.attendanceId,
     required this.storeName,
+    required this.generalStoreId,
+    required this.isNewStore,
     required this.checkinTime,
     required this.checkinPhotoUrl,
-    required this.attendanceStatus,
   });
 
   factory CheckinDataModel.fromJson(Map<String, dynamic> json) =>
@@ -68,35 +72,10 @@ class CheckinDataModel {
     return CheckinDataEntity(
       attendanceId: attendanceId,
       storeName: storeName,
+      generalStoreId: generalStoreId,
+      isNewStore: isNewStore,
       checkinTime: checkinTime,
       checkinPhotoUrl: checkinPhotoUrl,
-      attendanceStatus: attendanceStatus.toEntity(),
-    );
-  }
-}
-
-@JsonSerializable()
-class CheckinAttendanceStatusModel {
-  @JsonKey(name: 'can_checkin')
-  final bool canCheckin;
-
-  @JsonKey(name: 'can_checkout')
-  final bool canCheckout;
-
-  const CheckinAttendanceStatusModel({
-    required this.canCheckin,
-    required this.canCheckout,
-  });
-
-  factory CheckinAttendanceStatusModel.fromJson(Map<String, dynamic> json) =>
-      _$CheckinAttendanceStatusModelFromJson(json);
-
-  Map<String, dynamic> toJson() => _$CheckinAttendanceStatusModelToJson(this);
-
-  CheckinAttendanceStatus toEntity() {
-    return CheckinAttendanceStatus(
-      canCheckin: canCheckin,
-      canCheckout: canCheckout,
     );
   }
 }

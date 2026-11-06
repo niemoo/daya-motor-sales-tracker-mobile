@@ -22,6 +22,12 @@ Map<String, dynamic> _$AttendanceHistoryModelToJson(
 AttendanceHistoryDataModel _$AttendanceHistoryDataModelFromJson(
   Map<String, dynamic> json,
 ) => AttendanceHistoryDataModel(
+  canCheckin: json['can_checkin'] as bool,
+  ongoing: json['ongoing'] == null
+      ? null
+      : AttendanceHistoryOnGoingModel.fromJson(
+          json['ongoing'] as Map<String, dynamic>,
+        ),
   date: json['date'] as String,
   dateLabel: json['date_label'] as String,
   totalVisits: (json['total_visits'] as num).toInt(),
@@ -35,12 +41,30 @@ AttendanceHistoryDataModel _$AttendanceHistoryDataModelFromJson(
 Map<String, dynamic> _$AttendanceHistoryDataModelToJson(
   AttendanceHistoryDataModel instance,
 ) => <String, dynamic>{
+  'can_checkin': instance.canCheckin,
+  'ongoing': instance.ongoing,
   'date': instance.date,
   'date_label': instance.dateLabel,
   'total_visits': instance.totalVisits,
   'completed_visits': instance.completedVisits,
   'ongoing_visits': instance.ongoingVisits,
   'attendances': instance.attendances,
+};
+
+AttendanceHistoryOnGoingModel _$AttendanceHistoryOnGoingModelFromJson(
+  Map<String, dynamic> json,
+) => AttendanceHistoryOnGoingModel(
+  attendanceId: (json['attendance_id'] as num).toInt(),
+  storeName: json['store_name'] as String,
+  checkinTimeFull: json['checkin_time_full'] as String,
+);
+
+Map<String, dynamic> _$AttendanceHistoryOnGoingModelToJson(
+  AttendanceHistoryOnGoingModel instance,
+) => <String, dynamic>{
+  'attendance_id': instance.attendanceId,
+  'store_name': instance.storeName,
+  'checkin_time_full': instance.checkinTimeFull,
 };
 
 AttendanceItemModel _$AttendanceItemModelFromJson(Map<String, dynamic> json) =>
@@ -53,8 +77,8 @@ AttendanceItemModel _$AttendanceItemModelFromJson(Map<String, dynamic> json) =>
       checkinTimeFull: json['checkin_time_full'] as String,
       checkoutTime: json['checkout_time'] as String?,
       checkoutTimeFull: json['checkout_time_full'] as String?,
-      workDurationMinutes: (json['work_duration_minutes'] as num).toInt(),
-      workDurationLabel: json['work_duration_label'] as String,
+      workDurationMinutes: (json['work_duration_minutes'] as num?)?.toInt(),
+      workDurationLabel: json['work_duration_label'] as String?,
       status: json['status'] as String,
       checkinPhotoUrl: json['checkin_photo_url'] as String,
       checkoutPhotoUrl: json['checkout_photo_url'] as String?,
@@ -62,6 +86,7 @@ AttendanceItemModel _$AttendanceItemModelFromJson(Map<String, dynamic> json) =>
       checkinLongitude: json['checkin_longitude'] as String,
       checkoutLatitude: json['checkout_latitude'] as String?,
       checkoutLongitude: json['checkout_longitude'] as String?,
+      isAutoCheckout: json['is_auto_checkout'] as bool,
     );
 
 Map<String, dynamic> _$AttendanceItemModelToJson(
@@ -84,4 +109,5 @@ Map<String, dynamic> _$AttendanceItemModelToJson(
   'checkin_longitude': instance.checkinLongitude,
   'checkout_latitude': instance.checkoutLatitude,
   'checkout_longitude': instance.checkoutLongitude,
+  'is_auto_checkout': instance.isAutoCheckout,
 };

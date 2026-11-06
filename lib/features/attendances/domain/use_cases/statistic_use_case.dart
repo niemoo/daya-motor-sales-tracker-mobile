@@ -7,5 +7,6 @@ class StatisticUseCase {
 
   StatisticUseCase(this._repository);
 
-  ResultFuture<StatisticEntity> call() => _repository.getStatistics();
+  ResultFuture<StatisticEntity> call(String date) =>
+      _repository.getStatistics(date);
 }

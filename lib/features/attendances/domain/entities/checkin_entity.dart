@@ -18,37 +18,27 @@ class CheckinEntity extends Equatable {
 class CheckinDataEntity extends Equatable {
   final int attendanceId;
   final String storeName;
+  final int generalStoreId;
+  final bool isNewStore;
   final String checkinTime;
   final String checkinPhotoUrl;
-  final CheckinAttendanceStatus attendanceStatus;
 
   const CheckinDataEntity({
     required this.attendanceId,
     required this.storeName,
+    required this.generalStoreId,
+    required this.isNewStore,
     required this.checkinTime,
     required this.checkinPhotoUrl,
-    required this.attendanceStatus,
   });
 
   @override
   List<Object?> get props => [
     attendanceId,
     storeName,
+    generalStoreId,
+    isNewStore,
     checkinTime,
     checkinPhotoUrl,
-    attendanceStatus,
   ];
-}
-
-class CheckinAttendanceStatus extends Equatable {
-  final bool canCheckin;
-  final bool canCheckout;
-
-  const CheckinAttendanceStatus({
-    required this.canCheckin,
-    required this.canCheckout,
-  });
-
-  @override
-  List<Object?> get props => [canCheckin, canCheckout];
 }

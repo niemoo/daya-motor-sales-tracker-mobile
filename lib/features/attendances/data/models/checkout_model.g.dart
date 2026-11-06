@@ -29,9 +29,6 @@ CheckoutDataModel _$CheckoutDataModelFromJson(Map<String, dynamic> json) =>
       workDurationMinutes: (json['work_duration_minutes'] as num).toInt(),
       workDurationLabel: json['work_duration_label'] as String,
       checkoutPhotoUrl: json['checkout_photo_url'] as String,
-      attendanceStatus: CheckoutAttendanceStatusModel.fromJson(
-        json['attendance_status'] as Map<String, dynamic>,
-      ),
     );
 
 Map<String, dynamic> _$CheckoutDataModelToJson(CheckoutDataModel instance) =>
@@ -43,19 +40,4 @@ Map<String, dynamic> _$CheckoutDataModelToJson(CheckoutDataModel instance) =>
       'work_duration_minutes': instance.workDurationMinutes,
       'work_duration_label': instance.workDurationLabel,
       'checkout_photo_url': instance.checkoutPhotoUrl,
-      'attendance_status': instance.attendanceStatus,
     };
-
-CheckoutAttendanceStatusModel _$CheckoutAttendanceStatusModelFromJson(
-  Map<String, dynamic> json,
-) => CheckoutAttendanceStatusModel(
-  canCheckin: json['can_checkin'] as bool,
-  canCheckout: json['can_checkout'] as bool,
-);
-
-Map<String, dynamic> _$CheckoutAttendanceStatusModelToJson(
-  CheckoutAttendanceStatusModel instance,
-) => <String, dynamic>{
-  'can_checkin': instance.canCheckin,
-  'can_checkout': instance.canCheckout,
-};

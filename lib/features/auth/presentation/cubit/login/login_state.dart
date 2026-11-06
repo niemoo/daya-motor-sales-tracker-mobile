@@ -17,12 +17,12 @@ class LoginLoading extends LoginState {
 }
 
 class LoginSuccess extends LoginState {
-  final LoginEntity login;
+  final LoginEntity data;
 
-  const LoginSuccess(this.login);
+  const LoginSuccess(this.data);
 
   @override
-  List<Object?> get props => [login];
+  List<Object?> get props => [data];
 }
 
 class LoginFailure extends LoginState {

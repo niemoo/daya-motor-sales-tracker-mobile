@@ -11,7 +11,7 @@ class StatisticModel {
   @JsonKey(name: 'data')
   final StatisticDataModel data;
 
-  const StatisticModel({required this.success, required this.data});
+  StatisticModel({required this.success, required this.data});
 
   factory StatisticModel.fromJson(Map<String, dynamic> json) =>
       _$StatisticModelFromJson(json);
@@ -31,7 +31,7 @@ class StatisticDataModel {
   @JsonKey(name: 'weekly')
   final WeeklyStatsModel weekly;
 
-  const StatisticDataModel({required this.today, required this.weekly});
+  StatisticDataModel({required this.today, required this.weekly});
 
   factory StatisticDataModel.fromJson(Map<String, dynamic> json) =>
       _$StatisticDataModelFromJson(json);
@@ -63,7 +63,7 @@ class TodayStatsModel {
   @JsonKey(name: 'ongoing')
   final int ongoing;
 
-  const TodayStatsModel({
+  TodayStatsModel({
     required this.date,
     required this.dateLabel,
     required this.totalVisits,
@@ -98,7 +98,7 @@ class WeeklyStatsModel {
   @JsonKey(name: 'days')
   final List<WeeklyDayModel> days;
 
-  const WeeklyStatsModel({
+  WeeklyStatsModel({
     required this.totalVisits,
     required this.averagePerDay,
     required this.days,
@@ -135,7 +135,7 @@ class WeeklyDayModel {
   @JsonKey(name: 'is_today')
   final bool isToday;
 
-  const WeeklyDayModel({
+  WeeklyDayModel({
     required this.date,
     required this.dateLabel,
     required this.dayShort,

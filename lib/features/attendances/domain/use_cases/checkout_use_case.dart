@@ -7,14 +7,16 @@ import 'package:mobile/features/attendances/domain/repositories/attendance_repos
 class CheckoutParams {
   final String checkoutLatitude;
   final String checkoutLongitude;
-  final DateTime checkoutTime;
+  final String checkoutTime;
   final File checkoutPhoto;
+  String? paymentMethod;
 
   CheckoutParams({
     required this.checkoutLatitude,
     required this.checkoutLongitude,
     required this.checkoutTime,
     required this.checkoutPhoto,
+    this.paymentMethod,
   });
 }
 
@@ -24,11 +26,12 @@ class CheckoutUseCase {
   const CheckoutUseCase(AttendanceRepository repository)
     : _repository = repository;
 
-  ResultFuture<CheckoutDataEntity> call(CheckoutParams params) =>
+  ResultFuture<CheckoutEntity> call(CheckoutParams params) =>
       _repository.checkout(
         checkoutLatitude: params.checkoutLatitude,
         checkoutLongitude: params.checkoutLongitude,
-        checkoutTime: params.checkoutTime.toIso8601String(),
+        checkoutTime: params.checkoutTime,
         checkoutPhoto: params.checkoutPhoto,
+        paymentMethod: params.paymentMethod,
       );
 }

@@ -18,16 +18,11 @@ class LoginEntity extends Equatable {
 class LoginDataEntity extends Equatable {
   final LoginUserEntity user;
   final String token;
-  final LoginAttendanceStatusEntity attendanceStatus;
 
-  const LoginDataEntity({
-    required this.user,
-    required this.token,
-    required this.attendanceStatus,
-  });
+  const LoginDataEntity({required this.user, required this.token});
 
   @override
-  List<Object?> get props => [user, token, attendanceStatus];
+  List<Object?> get props => [user, token];
 }
 
 class LoginUserEntity extends Equatable {
@@ -45,53 +40,4 @@ class LoginUserEntity extends Equatable {
 
   @override
   List<Object?> get props => [id, name, email, role];
-}
-
-class LoginAttendanceStatusEntity extends Equatable {
-  final bool canCheckin;
-  final bool canCheckout;
-  final bool isCheckedIn;
-  final bool isCheckedOut;
-  final String? lastCheckinAt;
-  final String? lastCheckoutAt;
-  final LoginCurrentStoreEntity? currentStore;
-  final String message;
-
-  const LoginAttendanceStatusEntity({
-    required this.canCheckin,
-    required this.canCheckout,
-    required this.isCheckedIn,
-    required this.isCheckedOut,
-    this.lastCheckinAt,
-    this.lastCheckoutAt,
-    this.currentStore,
-    required this.message,
-  });
-
-  @override
-  List<Object?> get props => [
-    canCheckin,
-    canCheckout,
-    isCheckedIn,
-    isCheckedOut,
-    lastCheckinAt,
-    lastCheckoutAt,
-    currentStore,
-    message,
-  ];
-}
-
-class LoginCurrentStoreEntity extends Equatable {
-  final int attendanceId;
-  final String storeName;
-  final String checkinTime;
-
-  const LoginCurrentStoreEntity({
-    required this.attendanceId,
-    required this.storeName,
-    required this.checkinTime,
-  });
-
-  @override
-  List<Object?> get props => [attendanceId, storeName, checkinTime];
 }

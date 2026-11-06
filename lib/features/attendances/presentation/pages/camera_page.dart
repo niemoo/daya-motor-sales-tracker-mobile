@@ -1,56 +1,82 @@
 import 'dart:io';
 import 'package:camera/camera.dart';
+import 'package:mobile/core/widgets/app_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mobile/features/attendances/presentation/cubit/checkin_cubit.dart';
-import 'package:mobile/features/attendances/presentation/cubit/checkin_state.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:intl/intl.dart';
+import 'package:image/image.dart' as img;
+import 'package:mobile/features/attendances/presentation/cubit/checkin/checkin_cubit.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkin/checkin_state.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkout/checkout_cubit.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkout/checkout_state.dart';
 import 'package:mobile/injection_container.dart';
+import 'package:mobile/presentation/pages/home_page.dart';
+import 'package:path_provider/path_provider.dart';
 
 class CameraPage extends StatelessWidget {
+  final String type;
   final double latitude;
   final double longitude;
-  final String storeName;
-  final String personInChargeName;
-  final String personInChargePhone;
+  final int? generalStoreId;
+  final String? storeName;
+  final String? personInChargeName;
+  final String? personInChargePhone;
+  final String? paymentMethod;
 
   const CameraPage({
     super.key,
+    required this.type,
     required this.latitude,
     required this.longitude,
-    required this.storeName,
-    required this.personInChargeName,
-    required this.personInChargePhone,
+    this.generalStoreId,
+    this.storeName,
+    this.personInChargeName,
+    this.personInChargePhone,
+    this.paymentMethod,
   });
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<CheckinCubit>(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<CheckinCubit>()),
+        BlocProvider(create: (_) => sl<CheckoutCubit>()),
+      ],
       child: _CameraView(
+        type: type,
         latitude: latitude,
         longitude: longitude,
+        generalStoreId: generalStoreId,
         storeName: storeName,
         personInChargeName: personInChargeName,
         personInChargePhone: personInChargePhone,
+        paymentMethod: paymentMethod,
       ),
     );
   }
 }
 
 class _CameraView extends StatefulWidget {
+  final String type;
   final double latitude;
   final double longitude;
-  final String storeName;
-  final String personInChargeName;
-  final String personInChargePhone;
+  final int? generalStoreId;
+  final String? storeName;
+  final String? personInChargeName;
+  final String? personInChargePhone;
+  final String? paymentMethod;
 
   const _CameraView({
+    required this.type,
     required this.latitude,
     required this.longitude,
+    required this.generalStoreId,
     required this.storeName,
     required this.personInChargeName,
     required this.personInChargePhone,
+    required this.paymentMethod,
   });
 
   @override
@@ -59,14 +85,13 @@ class _CameraView extends StatefulWidget {
 
 class _CameraViewState extends State<_CameraView>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  // ── Single controller, guarded by a mutex-like flag ──────────────────────
   CameraController? _controller;
   bool _isCameraReady = false;
-  bool _isBusy = false; // true while init/flip/capture in progress
+  bool _isBusy = false;
   String? _cameraError;
 
   List<CameraDescription> _cameras = [];
-  int _cameraIndex = 1; // 1 = front, 0 = back
+  int _cameraIndex = 1;
 
   File? _capturedImage;
 
@@ -87,8 +112,6 @@ class _CameraViewState extends State<_CameraView>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _flashAnim.dispose();
-    // Dispose synchronously — Flutter guarantees dispose() is called on the
-    // main thread after the widget is permanently removed.
     _controller?.dispose();
     super.dispose();
   }
@@ -103,8 +126,6 @@ class _CameraViewState extends State<_CameraView>
     }
   }
 
-  // ── Core helpers ──────────────────────────────────────────────────────────
-
   Future<void> _disposeController() async {
     final c = _controller;
     _controller = null;
@@ -117,7 +138,6 @@ class _CameraViewState extends State<_CameraView>
   Future<void> _initCamera() async {
     if (_isBusy) return;
     _isBusy = true;
-
     try {
       _cameras = await availableCameras();
     } catch (e) {
@@ -133,18 +153,20 @@ class _CameraViewState extends State<_CameraView>
       return;
     }
 
-    // Prefer front camera
-    _cameraIndex = _cameras.length > 1 ? 1 : 0;
+    // Find front camera by default, fallback to first camera if not found
+    final frontIndex = _cameras.indexWhere(
+      (c) => c.lensDirection == CameraLensDirection.front,
+    );
+    _cameraIndex = frontIndex != -1 ? frontIndex : 0;
+
     await _startCamera(_cameraIndex);
-    _isBusy = false;
+    _isBusy = false; // reset after camera is ready or failed
   }
 
   Future<void> _startCamera(int index) async {
-    // Step 1: destroy existing session first
     await _disposeController();
     if (!mounted) return;
 
-    // Step 2: build new controller
     final cam = _cameras[index];
     final controller = CameraController(
       cam,
@@ -153,7 +175,6 @@ class _CameraViewState extends State<_CameraView>
       imageFormatGroup: ImageFormatGroup.jpeg,
     );
 
-    // Step 3: initialise — this opens the hardware camera
     try {
       await controller.initialize();
     } catch (e) {
@@ -183,7 +204,6 @@ class _CameraViewState extends State<_CameraView>
     _isBusy = true;
     setState(() => _isCameraReady = false);
     HapticFeedback.selectionClick();
-
     _cameraIndex = _cameraIndex == 0 ? 1 : 0;
     await _startCamera(_cameraIndex);
     _isBusy = false;
@@ -192,11 +212,9 @@ class _CameraViewState extends State<_CameraView>
   Future<void> _takePicture() async {
     if (_controller == null || !_controller!.value.isInitialized || _isBusy)
       return;
-
     _isBusy = true;
     HapticFeedback.mediumImpact();
     setState(() {});
-
     _flashAnim.forward().then((_) => _flashAnim.reverse());
 
     try {
@@ -205,7 +223,9 @@ class _CameraViewState extends State<_CameraView>
         _isBusy = false;
         return;
       }
-      setState(() => _capturedImage = File(xFile.path));
+
+      final processedFile = await _processImage(xFile.path);
+      setState(() => _capturedImage = processedFile);
     } catch (e) {
       debugPrint('[Camera] takePicture failed: $e');
     } finally {
@@ -214,35 +234,201 @@ class _CameraViewState extends State<_CameraView>
     }
   }
 
+  Future<File> _processImage(String originalPath) async {
+    final isFront =
+        _cameras[_cameraIndex].lensDirection == CameraLensDirection.front;
+
+    final dir = await getTemporaryDirectory();
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+
+    // Step 1: Flip dulu kalau kamera depan (pakai image package)
+    String pathToCompress = originalPath;
+    if (isFront) {
+      final bytes = await File(originalPath).readAsBytes();
+      final original = img.decodeImage(bytes);
+      if (original != null) {
+        final flipped = img.flipHorizontal(original);
+        final flippedPath = '${dir.path}/${timestamp}_flipped.jpg';
+        await File(flippedPath).writeAsBytes(img.encodeJpg(flipped));
+        pathToCompress = flippedPath;
+      }
+    }
+
+    // Step 2: Compress + convert ke WebP
+    final outputPath = '${dir.path}/$timestamp.webp';
+    final result = await FlutterImageCompress.compressAndGetFile(
+      pathToCompress,
+      outputPath,
+      format: CompressFormat.webp,
+      quality: 82,
+      minWidth: 720,
+      minHeight: 720,
+      rotate: 0,
+    );
+
+    if (result == null) return File(originalPath);
+
+    final resultFile = File(result.path);
+    final bytes = await resultFile.readAsBytes();
+
+    return File(result.path);
+  }
+
   void _retake() => setState(() => _capturedImage = null);
 
-  void _onSubmitCheckin() {
+  void _onSubmit() {
     if (_capturedImage == null) return;
     HapticFeedback.lightImpact();
     final now = DateTime.now();
-    context.read<CheckinCubit>().checkin(
-      checkinLatitude: widget.latitude.toString(),
-      checkinLongitude: widget.longitude.toString(),
-      checkinTime:
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}',
-      checkinPhoto: _capturedImage!,
-      storeName: widget.storeName,
-      personInChargeName: widget.personInChargeName,
-      personInChargePhone: widget.personInChargePhone,
-    );
+    final formattedNow = DateFormat('yyyy-MM-dd HH:mm:ss').format(now);
+
+    if (widget.type == 'checkin') {
+      context.read<CheckinCubit>().checkin(
+        checkinLatitude: widget.latitude.toString(),
+        checkinLongitude: widget.longitude.toString(),
+        checkinTime: formattedNow,
+        checkinPhoto: _capturedImage!,
+        generalStoreId: widget.generalStoreId,
+        storeName: widget.storeName,
+        personInChargeName: widget.personInChargeName ?? 'Unknown Person',
+        personInChargePhone: widget.personInChargePhone ?? 'Unknown Phone',
+      );
+    } else {
+      context.read<CheckoutCubit>().checkout(
+        checkoutLatitude: widget.latitude.toString(),
+        checkoutLongitude: widget.longitude.toString(),
+        checkoutTime: formattedNow,
+        checkoutPhoto: _capturedImage!,
+        paymentMethod: widget.paymentMethod,
+      );
+    }
   }
 
-  // ─────────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return BlocListener<CheckinCubit, CheckinState>(
-      listener: (context, state) {
-        if (state is CheckinSuccess) {
-          _showSuccessModal(context, state.message.checkinTime);
-        } else if (state is CheckinFailure) {
-          _showErrorModal(context, state.message);
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CheckinCubit, CheckinState>(
+          listener: (context, state) {
+            if (state is CheckinSuccess) {
+              AppModal.show(
+                context,
+                type: ModalType.success,
+                title: 'Check-In Successful',
+                message: state.data.message,
+                confirmLabel: 'Back to Home',
+                subtitleWidget: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FFF4),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF38A169).withOpacity(0.2),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.access_time_rounded,
+                        color: Color(0xFF38A169),
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Recorded at ${state.data.data.checkinTime}',
+                        style: const TextStyle(
+                          color: Color(0xFF38A169),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                onConfirm: () {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => HomePage()),
+                  );
+                },
+              );
+            } else if (state is CheckinFailure) {
+              AppModal.show(
+                context,
+                type: ModalType.error,
+                title: 'Check-In Failed',
+                message: state.message,
+                confirmLabel: 'Try Again',
+                cancelLabel: 'Dismiss',
+                onConfirm: () => Navigator.of(context).pop(),
+              );
+            }
+          },
+        ),
+        BlocListener<CheckoutCubit, CheckoutState>(
+          listener: (context, state) {
+            if (state is CheckoutSuccess) {
+              AppModal.show(
+                context,
+                type: ModalType.success,
+                title: 'Check-Out Successful',
+                message: state.data.message,
+                confirmLabel: 'Back to Home',
+                subtitleWidget: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FFF4),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: const Color(0xFF38A169).withOpacity(0.2),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.access_time_rounded,
+                        color: Color(0xFF38A169),
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Recorded at ${state.data.data.checkoutTime}',
+                        style: const TextStyle(
+                          color: Color(0xFF38A169),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                onConfirm: () {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(builder: (_) => HomePage()),
+                  );
+                },
+              );
+            } else if (state is CheckoutFailure) {
+              AppModal.show(
+                context,
+                type: ModalType.error,
+                title: 'Check-Out Failed',
+                message: state.message,
+                confirmLabel: 'Try Again',
+                cancelLabel: 'Dismiss',
+                onConfirm: () => Navigator.of(context).pop(),
+              );
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: Colors.black,
         body: Stack(
@@ -250,7 +436,6 @@ class _CameraViewState extends State<_CameraView>
             _capturedImage != null
                 ? _buildPreviewScreen()
                 : _buildCameraScreen(),
-            // Flash overlay
             AnimatedBuilder(
               animation: _flashAnim,
               builder: (_, __) => IgnorePointer(
@@ -418,8 +603,6 @@ class _CameraViewState extends State<_CameraView>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const SizedBox(width: 52),
-
-          // Shutter
           GestureDetector(
             onTap: _isBusy ? null : _takePicture,
             child: AnimatedContainer(
@@ -456,8 +639,6 @@ class _CameraViewState extends State<_CameraView>
                     ),
             ),
           ),
-
-          // Flip
           GestureDetector(
             onTap: (_isBusy || _cameras.length < 2) ? null : _flipCamera,
             child: AnimatedOpacity(
@@ -526,148 +707,141 @@ class _CameraViewState extends State<_CameraView>
   }
 
   Widget _buildPreviewActions() {
+    final checkinState = context.watch<CheckinCubit>().state;
+    final checkoutState = context.watch<CheckoutCubit>().state;
+    final isLoading =
+        checkinState is CheckinLoading || checkoutState is CheckoutLoading;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 36),
-      child: BlocBuilder<CheckinCubit, CheckinState>(
-        builder: (context, state) {
-          final isLoading = state is CheckinLoading;
-          return Column(
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withOpacity(0.2)),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: Colors.white70,
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Make sure your face is clearly visible before submitting.',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.8),
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.white.withOpacity(0.2)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.info_outline_rounded,
-                      color: Colors.white70,
-                      size: 16,
+              Expanded(
+                child: GestureDetector(
+                  onTap: isLoading ? null : _retake,
+                  child: Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white.withOpacity(0.15),
+                      border: Border.all(color: Colors.white.withOpacity(0.3)),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Make sure your face is clearly visible before submitting.',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 12,
-                          height: 1.4,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.replay_rounded,
+                          color: Colors.white.withOpacity(0.9),
+                          size: 18,
                         ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  // Retake
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: isLoading ? null : _retake,
-                      child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: Colors.white.withOpacity(0.15),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.3),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Retake',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
                           ),
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.replay_rounded,
-                              color: Colors.white.withOpacity(0.9),
-                              size: 18,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'Retake',
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.9),
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: GestureDetector(
+                  onTap: isLoading ? null : _onSubmit,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: 50,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: isLoading
+                          ? const Color(0xFF1A6BFF).withOpacity(0.6)
+                          : const Color(0xFF1A6BFF),
+                      boxShadow: isLoading
+                          ? []
+                          : [
+                              BoxShadow(
+                                color: const Color(0xFF1A6BFF).withOpacity(0.4),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
+                            ],
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  // Submit
-                  Expanded(
-                    flex: 2,
-                    child: GestureDetector(
-                      onTap: isLoading ? null : _onSubmitCheckin,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        height: 50,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: isLoading
-                              ? const Color(0xFF1A6BFF).withOpacity(0.6)
-                              : const Color(0xFF1A6BFF),
-                          boxShadow: isLoading
-                              ? []
-                              : [
-                                  BoxShadow(
-                                    color: const Color(
-                                      0xFF1A6BFF,
-                                    ).withOpacity(0.4),
-                                    blurRadius: 14,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ],
-                        ),
-                        child: Center(
-                          child: isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation(
-                                      Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : const Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Submit Check-In',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    SizedBox(width: 6),
-                                    Icon(
-                                      Icons.check_rounded,
-                                      color: Colors.white,
-                                      size: 17,
-                                    ),
-                                  ],
+                    child: Center(
+                      child: isLoading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation(
+                                  Colors.white,
                                 ),
-                        ),
-                      ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  widget.type == 'checkin'
+                                      ? 'Submit Check-In'
+                                      : 'Submit Check-Out',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: 17,
+                                ),
+                              ],
+                            ),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -772,7 +946,6 @@ class _CameraViewState extends State<_CameraView>
 }
 
 // ─── Face Guide ───────────────────────────────────────────────────────────────
-
 class _FaceGuidePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -799,273 +972,4 @@ class _FaceGuidePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
-}
-
-// ─── Success Modal ────────────────────────────────────────────────────────────
-
-void _showSuccessModal(BuildContext context, String checkinTime) {
-  HapticFeedback.mediumImpact();
-  // final t = checkinTime;
-  // final timeStr =
-  //     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
-  showGeneralDialog(
-    context: context,
-    barrierDismissible: false,
-    barrierLabel: 'success',
-    barrierColor: Colors.black.withOpacity(0.5),
-    transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, __, ___) => const SizedBox.shrink(),
-    transitionBuilder: (ctx, anim, __, _) {
-      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-      return FadeTransition(
-        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.88, end: 1.0).animate(curved),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-            child: _ModalContainer(
-              children: [
-                _ModalIcon(
-                  icon: Icons.check_circle_outline_rounded,
-                  color: const Color(0xFF38A169),
-                  bg: const Color(0xFFF0FFF4),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Check-In Successful!',
-                  style: TextStyle(
-                    color: Color(0xFF2D3748),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0FFF4),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFF38A169).withOpacity(0.2),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.access_time_rounded,
-                        color: Color(0xFF38A169),
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Recorded at $checkinTime',
-                        style: const TextStyle(
-                          color: Color(0xFF38A169),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _ModalButton(
-                  label: 'Back to Home',
-                  color: const Color(0xFF1A6BFF),
-                  textColor: Colors.white,
-                  onTap: () {
-                    Navigator.of(ctx).pop();
-                    Navigator.of(context).popUntil((r) => r.isFirst);
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-// ─── Error Modal ──────────────────────────────────────────────────────────────
-
-void _showErrorModal(BuildContext context, String message) {
-  HapticFeedback.mediumImpact();
-  showGeneralDialog(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'error',
-    barrierColor: Colors.black.withOpacity(0.5),
-    transitionDuration: const Duration(milliseconds: 300),
-    pageBuilder: (_, __, ___) => const SizedBox.shrink(),
-    transitionBuilder: (ctx, anim, __, _) {
-      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-      return FadeTransition(
-        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.88, end: 1.0).animate(curved),
-          child: Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-            child: _ModalContainer(
-              children: [
-                _ModalIcon(
-                  icon: Icons.error_outline_rounded,
-                  color: const Color(0xFFE53E3E),
-                  bg: const Color(0xFFFFF5F5),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Check-In Failed',
-                  style: TextStyle(
-                    color: Color(0xFF2D3748),
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF718096),
-                    fontSize: 14,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ModalButton(
-                        label: 'Dismiss',
-                        color: const Color(0xFFF5F6FA),
-                        textColor: const Color(0xFF718096),
-                        border: const Color(0xFFE2E8F0),
-                        onTap: () => Navigator.of(ctx).pop(),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: _ModalButton(
-                        label: 'Try Again',
-                        color: const Color(0xFF1A6BFF),
-                        textColor: Colors.white,
-                        onTap: () => Navigator.of(ctx).pop(),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-// ─── Modal Helpers ────────────────────────────────────────────────────────────
-
-class _ModalContainer extends StatelessWidget {
-  final List<Widget> children;
-  const _ModalContainer({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 40,
-            offset: const Offset(0, 16),
-          ),
-        ],
-      ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
-    );
-  }
-}
-
-class _ModalIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final Color bg;
-  const _ModalIcon({required this.icon, required this.color, required this.bg});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: bg,
-        border: Border.all(color: color.withOpacity(0.25), width: 1.5),
-      ),
-      child: Icon(icon, color: color, size: 30),
-    );
-  }
-}
-
-class _ModalButton extends StatelessWidget {
-  final String label;
-  final Color color;
-  final Color textColor;
-  final Color? border;
-  final VoidCallback onTap;
-  const _ModalButton({
-    required this.label,
-    required this.color,
-    required this.textColor,
-    this.border,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 50,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(14),
-          border: border != null ? Border.all(color: border!) : null,
-          boxShadow: border == null
-              ? [
-                  BoxShadow(
-                    color: color.withOpacity(0.3),
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-              : null,
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              color: textColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

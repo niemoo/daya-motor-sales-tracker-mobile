@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 class CheckoutEntity extends Equatable {
-  final String success;
+  final bool success;
   final String message;
   final CheckoutDataEntity data;
 
@@ -23,7 +23,6 @@ class CheckoutDataEntity extends Equatable {
   final int workDurationMinutes;
   final String workDurationLabel;
   final String checkoutPhotoUrl;
-  final CheckoutAttendanceStatus attendanceStatus;
 
   const CheckoutDataEntity({
     required this.attendanceId,
@@ -33,7 +32,6 @@ class CheckoutDataEntity extends Equatable {
     required this.workDurationMinutes,
     required this.workDurationLabel,
     required this.checkoutPhotoUrl,
-    required this.attendanceStatus,
   });
 
   @override
@@ -45,19 +43,5 @@ class CheckoutDataEntity extends Equatable {
     workDurationMinutes,
     workDurationLabel,
     checkoutPhotoUrl,
-    attendanceStatus,
   ];
-}
-
-class CheckoutAttendanceStatus extends Equatable {
-  final bool canCheckin;
-  final bool canCheckout;
-
-  const CheckoutAttendanceStatus({
-    required this.canCheckin,
-    required this.canCheckout,
-  });
-
-  @override
-  List<Object?> get props => [canCheckin, canCheckout];
 }

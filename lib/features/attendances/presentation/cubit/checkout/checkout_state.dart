@@ -17,12 +17,12 @@ class CheckoutLoading extends CheckoutState {
 }
 
 class CheckoutSuccess extends CheckoutState {
-  final CheckoutDataEntity message;
+  final CheckoutEntity data;
 
-  const CheckoutSuccess(this.message);
+  const CheckoutSuccess(this.data);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [data];
 }
 
 class CheckoutFailure extends CheckoutState {

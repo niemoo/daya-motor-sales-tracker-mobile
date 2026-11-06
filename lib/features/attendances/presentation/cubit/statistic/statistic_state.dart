@@ -17,12 +17,12 @@ class StatisticLoading extends StatisticState {
 }
 
 class StatisticSuccess extends StatisticState {
-  final StatisticEntity message;
+  final StatisticEntity data;
 
-  const StatisticSuccess(this.message);
+  const StatisticSuccess(this.data);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [data];
 }
 
 class StatisticFailure extends StatisticState {

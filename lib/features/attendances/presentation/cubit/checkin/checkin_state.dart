@@ -17,12 +17,12 @@ class CheckinLoading extends CheckinState {
 }
 
 class CheckinSuccess extends CheckinState {
-  final CheckinDataEntity message;
+  final CheckinEntity data;
 
-  const CheckinSuccess(this.message);
+  const CheckinSuccess(this.data);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [data];
 }
 
 class CheckinFailure extends CheckinState {

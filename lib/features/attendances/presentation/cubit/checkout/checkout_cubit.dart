@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/features/attendances/domain/use_cases/checkout_use_case.dart';
-import 'package:mobile/features/attendances/presentation/cubit/checkout_state.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkout/checkout_state.dart';
 
 class CheckoutCubit extends Cubit<CheckoutState> {
   final CheckoutUseCase _useCase;
@@ -12,8 +12,9 @@ class CheckoutCubit extends Cubit<CheckoutState> {
   Future<void> checkout({
     required String checkoutLatitude,
     required String checkoutLongitude,
-    required DateTime checkoutTime,
+    required String checkoutTime,
     required File checkoutPhoto,
+    String? paymentMethod,
   }) async {
     emit(const CheckoutLoading());
 
@@ -23,12 +24,13 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         checkoutLongitude: checkoutLongitude,
         checkoutTime: checkoutTime,
         checkoutPhoto: checkoutPhoto,
+        paymentMethod: paymentMethod,
       ),
     );
 
     result.fold(
       (failure) => emit(CheckoutFailure(failure.message)),
-      (message) => emit(CheckoutSuccess(message)),
+      (data) => emit(CheckoutSuccess(data)),
     );
   }
 }

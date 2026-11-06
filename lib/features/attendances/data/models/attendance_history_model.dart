@@ -11,7 +11,7 @@ class AttendanceHistoryModel {
   @JsonKey(name: 'data')
   final AttendanceHistoryDataModel data;
 
-  const AttendanceHistoryModel({required this.success, required this.data});
+  AttendanceHistoryModel({required this.success, required this.data});
 
   factory AttendanceHistoryModel.fromJson(Map<String, dynamic> json) =>
       _$AttendanceHistoryModelFromJson(json);
@@ -25,6 +25,12 @@ class AttendanceHistoryModel {
 
 @JsonSerializable()
 class AttendanceHistoryDataModel {
+  @JsonKey(name: 'can_checkin')
+  final bool canCheckin;
+
+  @JsonKey(name: 'ongoing')
+  final AttendanceHistoryOnGoingModel? ongoing;
+
   @JsonKey(name: 'date')
   final String date;
 
@@ -43,7 +49,9 @@ class AttendanceHistoryDataModel {
   @JsonKey(name: 'attendances')
   final List<AttendanceItemModel> attendances;
 
-  const AttendanceHistoryDataModel({
+  AttendanceHistoryDataModel({
+    required this.canCheckin,
+    this.ongoing,
     required this.date,
     required this.dateLabel,
     required this.totalVisits,
@@ -59,12 +67,45 @@ class AttendanceHistoryDataModel {
 
   AttendanceHistoryDataEntity toEntity() {
     return AttendanceHistoryDataEntity(
+      canCheckin: canCheckin,
+      ongoing: ongoing?.toEntity(),
       date: date,
       dateLabel: dateLabel,
       totalVisits: totalVisits,
       completedVisits: completedVisits,
       ongoingVisits: ongoingVisits,
       attendances: attendances.map((e) => e.toEntity()).toList(),
+    );
+  }
+}
+
+@JsonSerializable()
+class AttendanceHistoryOnGoingModel {
+  @JsonKey(name: 'attendance_id')
+  final int attendanceId;
+
+  @JsonKey(name: 'store_name')
+  final String storeName;
+
+  @JsonKey(name: 'checkin_time_full')
+  final String checkinTimeFull;
+
+  AttendanceHistoryOnGoingModel({
+    required this.attendanceId,
+    required this.storeName,
+    required this.checkinTimeFull,
+  });
+
+  factory AttendanceHistoryOnGoingModel.fromJson(Map<String, dynamic> json) =>
+      _$AttendanceHistoryOnGoingModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AttendanceHistoryOnGoingModelToJson(this);
+
+  AttendanceHistoryOnGoingEntity toEntity() {
+    return AttendanceHistoryOnGoingEntity(
+      attendanceId: attendanceId,
+      storeName: storeName,
+      checkinTimeFull: checkinTimeFull,
     );
   }
 }
@@ -96,10 +137,10 @@ class AttendanceItemModel {
   final String? checkoutTimeFull;
 
   @JsonKey(name: 'work_duration_minutes')
-  final int workDurationMinutes;
+  final int? workDurationMinutes;
 
   @JsonKey(name: 'work_duration_label')
-  final String workDurationLabel;
+  final String? workDurationLabel;
 
   @JsonKey(name: 'status')
   final String status;
@@ -122,7 +163,10 @@ class AttendanceItemModel {
   @JsonKey(name: 'checkout_longitude')
   final String? checkoutLongitude;
 
-  const AttendanceItemModel({
+  @JsonKey(name: 'is_auto_checkout')
+  final bool isAutoCheckout;
+
+  AttendanceItemModel({
     required this.attendanceId,
     required this.storeName,
     required this.personInChargeName,
@@ -131,8 +175,8 @@ class AttendanceItemModel {
     required this.checkinTimeFull,
     this.checkoutTime,
     this.checkoutTimeFull,
-    required this.workDurationMinutes,
-    required this.workDurationLabel,
+    this.workDurationMinutes,
+    this.workDurationLabel,
     required this.status,
     required this.checkinPhotoUrl,
     this.checkoutPhotoUrl,
@@ -140,6 +184,7 @@ class AttendanceItemModel {
     required this.checkinLongitude,
     this.checkoutLatitude,
     this.checkoutLongitude,
+    required this.isAutoCheckout,
   });
 
   factory AttendanceItemModel.fromJson(Map<String, dynamic> json) =>
@@ -166,6 +211,7 @@ class AttendanceItemModel {
       checkinLongitude: checkinLongitude,
       checkoutLatitude: checkoutLatitude,
       checkoutLongitude: checkoutLongitude,
+      isAutoCheckout: isAutoCheckout,
     );
   }
 }

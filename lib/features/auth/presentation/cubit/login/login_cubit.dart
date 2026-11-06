@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/features/auth/domain/use_cases/login_use_case.dart';
-import 'package:mobile/features/auth/presentation/cubit/login_state.dart';
+import 'package:mobile/features/auth/presentation/cubit/login/login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   final LoginUseCase _useCase;

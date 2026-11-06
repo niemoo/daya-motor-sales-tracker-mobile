@@ -9,7 +9,8 @@ class CheckinParams {
   final String checkinLongitude;
   final String checkinTime;
   final File checkinPhoto;
-  final String storeName;
+  int? generalStoreId;
+  String? storeName;
   final String personInChargeName;
   final String personInChargePhone;
 
@@ -18,7 +19,8 @@ class CheckinParams {
     required this.checkinLongitude,
     required this.checkinTime,
     required this.checkinPhoto,
-    required this.storeName,
+    this.generalStoreId,
+    this.storeName,
     required this.personInChargeName,
     required this.personInChargePhone,
   });
@@ -30,14 +32,14 @@ class CheckinUseCase {
   const CheckinUseCase(AttendanceRepository repository)
     : _repository = repository;
 
-  ResultFuture<CheckinDataEntity> call(CheckinParams params) =>
-      _repository.checkin(
-        checkinLatitude: params.checkinLatitude,
-        checkinLongitude: params.checkinLongitude,
-        checkinTime: params.checkinTime,
-        checkinPhoto: params.checkinPhoto,
-        storeName: params.storeName,
-        personInChargeName: params.personInChargeName,
-        personInChargePhone: params.personInChargePhone,
-      );
+  ResultFuture<CheckinEntity> call(CheckinParams params) => _repository.checkin(
+    checkinLatitude: params.checkinLatitude,
+    checkinLongitude: params.checkinLongitude,
+    checkinTime: params.checkinTime,
+    checkinPhoto: params.checkinPhoto,
+    generalStoreId: params.generalStoreId,
+    storeName: params.storeName,
+    personInChargeName: params.personInChargeName,
+    personInChargePhone: params.personInChargePhone,
+  );
 }

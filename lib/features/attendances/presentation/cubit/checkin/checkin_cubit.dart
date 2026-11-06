@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mobile/features/attendances/domain/use_cases/checkin_use_case.dart';
-import 'package:mobile/features/attendances/presentation/cubit/checkin_state.dart';
+import 'package:mobile/features/attendances/presentation/cubit/checkin/checkin_state.dart';
 
 class CheckinCubit extends Cubit<CheckinState> {
   final CheckinUseCase _useCase;
@@ -14,7 +14,8 @@ class CheckinCubit extends Cubit<CheckinState> {
     required String checkinLongitude,
     required String checkinTime,
     required File checkinPhoto,
-    required String storeName,
+    int? generalStoreId,
+    String? storeName,
     required String personInChargeName,
     required String personInChargePhone,
   }) async {
@@ -26,6 +27,7 @@ class CheckinCubit extends Cubit<CheckinState> {
         checkinLongitude: checkinLongitude,
         checkinTime: checkinTime,
         checkinPhoto: checkinPhoto,
+        generalStoreId: generalStoreId,
         storeName: storeName,
         personInChargeName: personInChargeName,
         personInChargePhone: personInChargePhone,
@@ -34,7 +36,7 @@ class CheckinCubit extends Cubit<CheckinState> {
 
     result.fold(
       (failure) => emit(CheckinFailure(failure.message)),
-      (message) => emit(CheckinSuccess(message)),
+      (data) => emit(CheckinSuccess(data)),
     );
   }
 }

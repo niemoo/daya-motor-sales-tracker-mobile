@@ -17,12 +17,12 @@ class AttendanceHistoryLoading extends AttendanceHistoryState {
 }
 
 class AttendanceHistorySuccess extends AttendanceHistoryState {
-  final AttendanceHistoryEntity message;
+  final AttendanceHistoryEntity data;
 
-  const AttendanceHistorySuccess(this.message);
+  const AttendanceHistorySuccess(this.data);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [data];
 }
 
 class AttendanceHistoryFailure extends AttendanceHistoryState {

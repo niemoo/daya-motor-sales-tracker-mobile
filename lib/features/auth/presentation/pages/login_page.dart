@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mobile/features/auth/presentation/cubit/login_cubit.dart';
-import 'package:mobile/features/auth/presentation/cubit/login_state.dart';
+import 'package:mobile/core/widgets/app_modal.dart';
+import 'package:mobile/features/auth/presentation/cubit/login/login_cubit.dart';
+import 'package:mobile/features/auth/presentation/cubit/login/login_state.dart';
 import 'package:mobile/injection_container.dart';
 import 'package:mobile/presentation/pages/home_page.dart';
+import 'package:mobile/presentation/widgets/input_field_label.dart';
+import 'package:mobile/presentation/widgets/input_text_field_widget.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -22,14 +24,15 @@ class _LoginView extends StatefulWidget {
   const _LoginView();
 
   @override
-  State<_LoginView> createState() => __LoginViewState();
+  State<_LoginView> createState() => _LoginViewState();
 }
 
-class __LoginViewState extends State<_LoginView>
+class _LoginViewState extends State<_LoginView>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
   bool _obscurePassword = true;
   bool _emailFocused = false;
   bool _passwordFocused = false;
@@ -38,6 +41,9 @@ class __LoginViewState extends State<_LoginView>
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
 
+  // ============================
+  // Initialization
+  // ============================
   @override
   void initState() {
     super.initState();
@@ -59,6 +65,9 @@ class __LoginViewState extends State<_LoginView>
     _animController.forward();
   }
 
+  // ============================
+  // Cleanup
+  // ============================
   @override
   void dispose() {
     _animController.dispose();
@@ -67,32 +76,26 @@ class __LoginViewState extends State<_LoginView>
     super.dispose();
   }
 
-  void _onLogin() {
-    if (_formKey.currentState?.validate() ?? false) {
-      HapticFeedback.lightImpact();
-      context.read<LoginCubit>().login(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
-    }
-  }
-
+  // ============================
+  // Build Method Widget
+  // ============================
   @override
   Widget build(BuildContext context) {
     return BlocListener<LoginCubit, LoginState>(
       listener: (context, state) {
         if (state is LoginSuccess) {
-          Navigator.pushReplacement(
+          Navigator.of(
             context,
-            MaterialPageRoute(
-              builder: (_) => BlocProvider.value(
-                value: context.read<LoginCubit>(),
-                child: HomePage(),
-              ),
-            ),
-          );
+          ).pushReplacement(MaterialPageRoute(builder: (_) => HomePage()));
         } else if (state is LoginFailure) {
-          _showErrorModal(context, state.message);
+          AppModal.show(
+            context,
+            type: ModalType.error,
+            title: 'Login Gagal',
+            message: state.message,
+            confirmLabel: 'Coba Lagi',
+          );
+          // _showErrorModal(context, state.message);
         }
       },
       child: Scaffold(
@@ -133,8 +136,9 @@ class __LoginViewState extends State<_LoginView>
     );
   }
 
-  // ─── Top Decoration ───────────────────────────────────────────────────────
-
+  // ============================
+  // Top Decoration Widget
+  // ============================
   Widget _buildTopDecoration() {
     return Positioned(
       top: 0,
@@ -181,8 +185,9 @@ class __LoginViewState extends State<_LoginView>
     );
   }
 
-  // ─── Header ───────────────────────────────────────────────────────────────
-
+  // ============================
+  // Header Widget
+  // ============================
   Widget _buildHeader() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,8 +249,9 @@ class __LoginViewState extends State<_LoginView>
     );
   }
 
-  // ─── Form Card ────────────────────────────────────────────────────────────
-
+  // ============================
+  // Input Card Widget
+  // ============================
   Widget _buildCard() {
     return Container(
       width: double.infinity,
@@ -271,9 +277,9 @@ class __LoginViewState extends State<_LoginView>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildFieldLabel('Email Address'),
+            InputFieldLabel(label: 'Email Address'),
             const SizedBox(height: 8),
-            _buildTextField(
+            InputTextFieldWidget(
               controller: _emailController,
               hint: 'Enter your work email',
               icon: Icons.alternate_email_rounded,
@@ -289,9 +295,9 @@ class __LoginViewState extends State<_LoginView>
               },
             ),
             const SizedBox(height: 20),
-            _buildFieldLabel('Password'),
+            InputFieldLabel(label: 'Password'),
             const SizedBox(height: 8),
-            _buildTextField(
+            InputTextFieldWidget(
               controller: _passwordController,
               hint: 'Enter your password',
               icon: Icons.lock_outline_rounded,
@@ -321,110 +327,15 @@ class __LoginViewState extends State<_LoginView>
     );
   }
 
-  Widget _buildFieldLabel(String label) {
-    return Text(
-      label,
-      style: const TextStyle(
-        color: Color(0xFF2D3748),
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    required bool isFocused,
-    required Function(bool) onFocusChange,
-    TextInputType? keyboardType,
-    bool obscureText = false,
-    Widget? suffixWidget,
-    String? Function(String?)? validator,
-  }) {
-    return Focus(
-      onFocusChange: onFocusChange,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isFocused
-                ? const Color(0xFF1A6BFF)
-                : const Color(0xFFE2E8F0),
-            width: isFocused ? 1.5 : 1,
-          ),
-          color: isFocused
-              ? const Color(0xFF1A6BFF).withOpacity(0.03)
-              : const Color(0xFFF8F9FA),
-        ),
-        child: TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          obscureText: obscureText,
-          validator: validator,
-          style: const TextStyle(color: Color(0xFF2D3748), fontSize: 14),
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(color: Color(0xFFADB5BD), fontSize: 14),
-            prefixIcon: Icon(
-              icon,
-              color: isFocused
-                  ? const Color(0xFF1A6BFF)
-                  : const Color(0xFFADB5BD),
-              size: 18,
-            ),
-            suffixIcon: suffixWidget != null
-                ? Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: suffixWidget,
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
-            errorStyle: const TextStyle(color: Color(0xFFE53E3E), fontSize: 12),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Forgot Password ──────────────────────────────────────────────────────
-
-  Widget _buildForgotPassword() {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: TextButton(
-        onPressed: () {},
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
-        child: const Text(
-          'Forgot password?',
-          style: TextStyle(
-            color: Color(0xFF1A6BFF),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Login Button ─────────────────────────────────────────────────────────
-
+  // ============================
+  // Login Button Widget
+  // ============================
   Widget _buildLoginButton() {
     return BlocBuilder<LoginCubit, LoginState>(
       builder: (context, state) {
         final isLoading = state is LoginLoading;
         return GestureDetector(
-          onTap: isLoading ? null : _onLogin,
+          onTap: isLoading ? null : _onSubmit,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             height: 52,
@@ -481,182 +392,43 @@ class __LoginViewState extends State<_LoginView>
     );
   }
 
-  // ─── Sign Up Row ──────────────────────────────────────────────────────────
+  // ============================
+  // Error Modal Widget
+  // ============================
+  // void _showErrorModal(BuildContext context, String message) {
+  //   HapticFeedback.mediumImpact();
+  //   showGeneralDialog(
+  //     context: context,
+  //     barrierDismissible: true,
+  //     barrierLabel: 'Error Modal',
+  //     barrierColor: Colors.black.withOpacity(0.45),
+  //     transitionDuration: const Duration(milliseconds: 300),
+  //     pageBuilder: (_, __, ___) => const SizedBox.shrink(),
+  //     transitionBuilder: (ctx, anim, __, child) {
+  //       final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
+  //       return FadeTransition(
+  //         opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
+  //         child: ScaleTransition(
+  //           scale: Tween<double>(begin: 0.88, end: 1.0).animate(curved),
+  //           child: ErrorModal(message: message),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
-  Widget _buildSignUpRow() {
-    return Center(
-      child: RichText(
-        text: TextSpan(
-          text: "Don't have an account? ",
-          style: const TextStyle(color: Color(0xFF718096), fontSize: 14),
-          children: [
-            WidgetSpan(
-              child: GestureDetector(
-                onTap: () {},
-                child: const Text(
-                  'Contact Admin',
-                  style: TextStyle(
-                    color: Color(0xFF1A6BFF),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Error Modal ──────────────────────────────────────────────────────────────
-
-void _showErrorModal(BuildContext context, String message) {
-  HapticFeedback.mediumImpact();
-  showGeneralDialog(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Error Modal',
-    barrierColor: Colors.black.withOpacity(0.45),
-    transitionDuration: const Duration(milliseconds: 300),
-    pageBuilder: (_, __, ___) => const SizedBox.shrink(),
-    transitionBuilder: (ctx, anim, __, child) {
-      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack);
-      return FadeTransition(
-        opacity: CurvedAnimation(parent: anim, curve: Curves.easeOut),
-        child: ScaleTransition(
-          scale: Tween<double>(begin: 0.88, end: 1.0).animate(curved),
-          child: _ErrorModal(message: message),
-        ),
+  // ============================
+  // Submit Handler
+  // ============================
+  void _onSubmit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      print('Email: ${_emailController.text.trim()}');
+      print('Password: ${_passwordController.text}');
+      print('Submitting login form...');
+      context.read<LoginCubit>().login(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
       );
-    },
-  );
-}
-
-class _ErrorModal extends StatelessWidget {
-  final String message;
-  const _ErrorModal({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Container(
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 40,
-              offset: const Offset(0, 16),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 60,
-              height: 60,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFFFFF5F5),
-                border: Border.all(
-                  color: const Color(0xFFE53E3E).withOpacity(0.2),
-                  width: 1.5,
-                ),
-              ),
-              child: const Icon(
-                Icons.error_outline_rounded,
-                color: Color(0xFFE53E3E),
-                size: 28,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Login Failed',
-              style: TextStyle(
-                color: Color(0xFF2D3748),
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF718096),
-                fontSize: 14,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                // Expanded(
-                //   child: GestureDetector(
-                //     onTap: () => Navigator.of(context).pop(),
-                //     child: Container(
-                //       height: 46,
-                //       decoration: BoxDecoration(
-                //         borderRadius: BorderRadius.circular(12),
-                //         color: const Color(0xFFF5F6FA),
-                //         border: Border.all(color: const Color(0xFFE2E8F0)),
-                //       ),
-                //       child: const Center(
-                //         child: Text(
-                //           'Dismiss',
-                //           style: TextStyle(
-                //             color: Color(0xFF718096),
-                //             fontWeight: FontWeight.w600,
-                //             fontSize: 14,
-                //           ),
-                //         ),
-                //       ),
-                //     ),
-                //   ),
-                // ),
-                // const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Container(
-                      height: 46,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: const Color(0xFF1A6BFF),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF1A6BFF).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: Text(
-                          'Try Again',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+    }
   }
 }

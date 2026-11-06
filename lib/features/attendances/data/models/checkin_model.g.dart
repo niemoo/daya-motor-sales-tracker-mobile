@@ -23,32 +23,18 @@ CheckinDataModel _$CheckinDataModelFromJson(Map<String, dynamic> json) =>
     CheckinDataModel(
       attendanceId: (json['attendance_id'] as num).toInt(),
       storeName: json['store_name'] as String,
+      generalStoreId: (json['general_store_id'] as num).toInt(),
+      isNewStore: json['is_new_store'] as bool,
       checkinTime: json['checkin_time'] as String,
       checkinPhotoUrl: json['checkin_photo_url'] as String,
-      attendanceStatus: CheckinAttendanceStatusModel.fromJson(
-        json['attendance_status'] as Map<String, dynamic>,
-      ),
     );
 
 Map<String, dynamic> _$CheckinDataModelToJson(CheckinDataModel instance) =>
     <String, dynamic>{
       'attendance_id': instance.attendanceId,
       'store_name': instance.storeName,
+      'general_store_id': instance.generalStoreId,
+      'is_new_store': instance.isNewStore,
       'checkin_time': instance.checkinTime,
       'checkin_photo_url': instance.checkinPhotoUrl,
-      'attendance_status': instance.attendanceStatus,
     };
-
-CheckinAttendanceStatusModel _$CheckinAttendanceStatusModelFromJson(
-  Map<String, dynamic> json,
-) => CheckinAttendanceStatusModel(
-  canCheckin: json['can_checkin'] as bool,
-  canCheckout: json['can_checkout'] as bool,
-);
-
-Map<String, dynamic> _$CheckinAttendanceStatusModelToJson(
-  CheckinAttendanceStatusModel instance,
-) => <String, dynamic>{
-  'can_checkin': instance.canCheckin,
-  'can_checkout': instance.canCheckout,
-};

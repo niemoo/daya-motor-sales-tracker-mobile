@@ -5,7 +5,7 @@
 // import 'package:mobile/features/auth/presentation/cubit/login_cubit.dart';
 // import 'package:mobile/features/auth/presentation/cubit/login_state.dart';
 // import 'package:mobile/injection_container.dart';
-// import 'package:mobile/presentation/pages/home_page_old.dart';
+// import 'package:mobile/presentation/pages/home_page.dart';
 
 // class LoginPageOld extends StatelessWidget {
 //   const LoginPageOld({super.key});
@@ -20,7 +20,7 @@
 // }
 
 // class _LoginView extends StatefulWidget {
-//   const _LoginView({super.key});
+//   const _LoginView();
 
 //   @override
 //   State<_LoginView> createState() => __LoginViewState();
@@ -88,7 +88,7 @@
 //             MaterialPageRoute(
 //               builder: (_) => BlocProvider.value(
 //                 value: context.read<LoginCubit>(),
-//                 child: HomePage(user: state.user),
+//                 child: HomePage(),
 //               ),
 //             ),
 //           );
@@ -651,6 +651,30 @@
 //                 const SizedBox(height: 28),
 //                 Row(
 //                   children: [
+//                     Expanded(
+//                       child: GestureDetector(
+//                         onTap: () => Navigator.of(context).pop(),
+//                         child: Container(
+//                           height: 46,
+//                           decoration: BoxDecoration(
+//                             borderRadius: BorderRadius.circular(12),
+//                             color: const Color(0xFFF5F6FA),
+//                             border: Border.all(color: const Color(0xFFE2E8F0)),
+//                           ),
+//                           child: const Center(
+//                             child: Text(
+//                               'Dismiss',
+//                               style: TextStyle(
+//                                 color: Color(0xFF718096),
+//                                 fontWeight: FontWeight.w600,
+//                                 fontSize: 14,
+//                               ),
+//                             ),
+//                           ),
+//                         ),
+//                       ),
+//                     ),
+//                     const SizedBox(width: 10),
 //                     Expanded(
 //                       child: GestureDetector(
 //                         onTap: () => Navigator.of(context).pop(),
